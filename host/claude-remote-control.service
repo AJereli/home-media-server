@@ -1,0 +1,21 @@
+# User unit: ~/.config/systemd/user/claude-remote-control.service on the Pi
+# (needs `loginctl enable-linger jereli` so it runs without an ssh login).
+# Start sessions from the Claude app / claude.ai/code -> this Pi shows up there.
+[Unit]
+Description=Claude Code Remote Control
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=%h/Documents
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin
+ExecStart=%h/.local/bin/claude remote-control
+Restart=always
+RestartSec=30
+# Keep Jellyfin / torrents / HA ahead of it on a 4 GB Pi
+Nice=10
+MemoryHigh=1200M
+MemoryMax=1600M
+
+[Install]
+WantedBy=default.target
