@@ -151,3 +151,7 @@ secrets.yml
 # Home Assistant: only configuration.yaml is tracked (state, secrets, DB and UI-made files are not)
 homeassistant/config/*
 !homeassistant/config/configuration.yaml
+
+# Zigbee: runtime state and secrets (network key, MQTT password file); configs are tracked
+mosquitto/data/
+zigbee2mqtt/data/

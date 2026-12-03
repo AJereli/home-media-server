@@ -22,6 +22,7 @@ services:
     networks:
       - nginx-network
       - monitoring   # to reach grafana:3000 for logs.local
+      - zigbee       # to reach zigbee2mqtt:8080 for zigbee.local
 
   cloudflared:
     image: cloudflare/cloudflared:latest
@@ -39,3 +40,6 @@ networks:
   monitoring:
     external: true
     name: home-media-server_monitoring
+  zigbee:
+    external: true
+    name: home-media-server_zigbee   # created by docker-compose-zigbee.yml (start that one first)

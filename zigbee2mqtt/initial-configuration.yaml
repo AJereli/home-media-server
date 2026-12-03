@@ -1,0 +1,30 @@
+# Seed for zigbee2mqtt/data/configuration.yaml, copied once before the very first start:
+#   mkdir -p zigbee2mqtt/data && cp zigbee2mqtt/initial-configuration.yaml zigbee2mqtt/data/configuration.yaml
+# From then on Zigbee2MQTT owns that file (not in git): it replaces GENERATE with the real network key
+# and adds paired devices to it. MQTT login and the web UI token come from docker-compose-zigbee.yml.
+# The network key and coordinator_backup.json in zigbee2mqtt/data are what keeps devices paired:
+# lose them and every device has to be paired again.
+version: 4
+serial:
+  port: /dev/zigbee
+  adapter: zstack
+mqtt:
+  base_topic: zigbee2mqtt
+homeassistant:
+  enabled: true
+frontend:
+  enabled: true
+  port: 8080
+availability:
+  enabled: true
+advanced:
+  # 2.4 GHz Wi-Fi around the Pi is on channels 6 (both FRITZ!Boxes) and 11; Zigbee 25 overlaps neither.
+  # Changing the channel later means pairing every device again.
+  channel: 25
+  network_key: GENERATE
+  pan_id: GENERATE
+  ext_pan_id: GENERATE
+  # Docker keeps the logs (json-file, rotated); no extra log files on the SD card.
+  log_output:
+    - console
+  log_level: info

@@ -1,5 +1,6 @@
 #!/usr/bin/python3
-"""Publish the Pi's LAN names via mDNS: kino.local (Jellyfin), logs.local (Grafana), home.local (Home Assistant).
+"""Publish the Pi's LAN names via mDNS: kino.local (Jellyfin), logs.local (Grafana), home.local (Home Assistant),
+zigbee.local (Zigbee2MQTT).
 
 Each name gets A (Ethernet IPv4, else Wi-Fi) + AAAA (stable LAN-only ULA IPv6), plus an HTTP service.
 Both point at nginx on port 80, which picks the site by Host header.
@@ -10,7 +11,8 @@ Only ULA (fd00::/8) addresses are published — they stay fixed, unlike the ISP-
 import ipaddress, signal, socket, subprocess, time
 from zeroconf import IPVersion, ServiceInfo, Zeroconf
 
-SITES = [("kino.local.", "Kino (Jellyfin)"), ("logs.local.", "Logs (Grafana)"), ("home.local.", "Home (Home Assistant)")]
+SITES = [("kino.local.", "Kino (Jellyfin)"), ("logs.local.", "Logs (Grafana)"), ("home.local.", "Home (Home Assistant)"),
+         ("zigbee.local.", "Zigbee (Zigbee2MQTT)")]
 
 def iface_ip(iface):
     out = subprocess.run(["ip", "-4", "-o", "addr", "show", iface], capture_output=True, text=True).stdout

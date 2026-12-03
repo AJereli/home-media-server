@@ -1,0 +1,61 @@
+# Zigbee: Sonoff ZBDongle-P (CC2652P, Z-Stack) -> Zigbee2MQTT -> Mosquitto -> Home Assistant (MQTT discovery).
+# Runs apart from Home Assistant so the Zigbee network keeps working while HA restarts or upgrades.
+#   sudo docker compose -f docker-compose-zigbee.yml up -d
+# Web UI: http://zigbee.local (nginx vhost, LAN only, asks for ZIGBEE_FRONTEND_TOKEN).
+# First start on a new machine: seed zigbee2mqtt/data (see zigbee2mqtt/initial-configuration.yaml) and create
+# the MQTT users (see mosquitto/config/mosquitto.conf).
+services:
+  mosquitto:
+    # Pinned on purpose, like Home Assistant.
+    image: eclipse-mosquitto:2.0.23
+    container_name: mosquitto
+    restart: unless-stopped
+    # Localhost only: Home Assistant (host network) connects to 127.0.0.1:1883, Zigbee2MQTT over the zigbee network.
+    ports:
+      - "127.0.0.1:1883:1883"
+    volumes:
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/data:/mosquitto/data
+    mem_limit: 64m
+    networks:
+      - zigbee
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  zigbee2mqtt:
+    # Pinned on purpose: read the release notes before bumping (monthly releases, new devices land there).
+    image: koenkk/zigbee2mqtt:2.14.4
+    container_name: zigbee2mqtt
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+    environment:
+      - TZ=Europe/Berlin
+      # Secrets and the broker address come from here; everything else is in zigbee2mqtt/data/configuration.yaml.
+      - ZIGBEE2MQTT_CONFIG_MQTT_SERVER=mqtt://mosquitto:1883
+      - ZIGBEE2MQTT_CONFIG_MQTT_USER=zigbee2mqtt
+      - ZIGBEE2MQTT_CONFIG_MQTT_PASSWORD=${MQTT_Z2M_PASSWORD:?set MQTT_Z2M_PASSWORD in .env}
+      - ZIGBEE2MQTT_CONFIG_FRONTEND_AUTH_TOKEN=${ZIGBEE_FRONTEND_TOKEN:?set ZIGBEE_FRONTEND_TOKEN in .env}
+    volumes:
+      - ./zigbee2mqtt/data:/app/data
+      - /run/udev:/run/udev:ro
+    # The stick sits on a USB 2.0 port (USB 3 ports and drives interfere with 2.4 GHz), ideally on an extension cable.
+    # If it is unplugged and plugged back in, restart this container.
+    devices:
+      - /dev/serial/by-id/usb-ITead_Sonoff_Zigbee_3.0_USB_Dongle_Plus_803acc413cf5ef11b3d6a1a29ed47d52-if00-port0:/dev/zigbee
+    mem_limit: 256m
+    networks:
+      - zigbee
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+networks:
+  # nginx joins this one to reach the Zigbee2MQTT web UI (zigbee.local).
+  zigbee:
+    driver: bridge
