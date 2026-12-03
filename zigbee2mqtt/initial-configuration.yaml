@@ -4,7 +4,7 @@
 # and adds paired devices to it. MQTT login and the web UI token come from docker-compose-zigbee.yml.
 # The network key and coordinator_backup.json in zigbee2mqtt/data are what keeps devices paired:
 # lose them and every device has to be paired again.
-version: 4
+version: 5
 serial:
   port: /dev/zigbee
   adapter: zstack
