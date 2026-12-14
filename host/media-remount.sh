@@ -33,6 +33,14 @@ if ! systemctl start "$UNIT"; then
     # Can race with the fstab mount at boot; the result is what matters.
     mountpoint -q "$MNT" || { log "mount $MNT failed, containers left alone"; exit 1; }
 fi
+# The FUSE daemon can die right after mounting (seen once, after an interrupted earlier attempt),
+# leaving a mount that only answers ENOTCONN. Containers started on that fail, so check and retry once.
+if ! timeout 10 ls "$MNT" >/dev/null 2>&1; then
+    log "fresh mount is not readable, mounting again"
+    umount -l "$MNT"; systemctl stop "$UNIT" 2>/dev/null; systemctl reset-failed "$UNIT" 2>/dev/null
+    systemctl start "$UNIT" && timeout 10 ls "$MNT" >/dev/null 2>&1 ||
+        { log "$MNT is not readable, containers left alone"; exit 1; }
+fi
 log "mounted $(findmnt -n -o SOURCE "$MNT") on $MNT"
 
 # Wait for Docker when this fires early in boot (a replug during normal operation passes immediately).
