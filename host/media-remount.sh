@@ -24,7 +24,12 @@ if mountpoint -q "$MNT"; then
     exit 0
 fi
 
-if ! mount "$MNT"; then
+# Through systemd's unit for the fstab entry, not a plain `mount`: ntfs-3g is a FUSE daemon, and
+# started from this oneshot service it would live in the service's cgroup and be killed (taking the
+# mount with it) as soon as the service exits. The mount unit keeps it in its own cgroup.
+UNIT=$(systemd-escape -p --suffix=mount "$MNT")
+systemctl reset-failed "$UNIT" 2>/dev/null
+if ! systemctl start "$UNIT"; then
     # Can race with the fstab mount at boot; the result is what matters.
     mountpoint -q "$MNT" || { log "mount $MNT failed, containers left alone"; exit 1; }
 fi
