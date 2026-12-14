@@ -1,0 +1,14 @@
+# Recover from USB replugs (a loose cable, moving a disk to another port).
+#   media HDD (NTFS partition, the UUID from /etc/fstab)  -> media-remount.service
+#   Sonoff ZBDongle-P (serial from docker-compose-zigbee.yml) -> zigbee-replug.service
+# The services are oneshot, so each replug starts them again.
+#
+# Install on the Pi:
+#   sudo install -m 755 host/media-remount.sh /usr/local/sbin/
+#   sudo install -m 644 host/media-remount.service host/zigbee-replug.service /etc/systemd/system/
+#   sudo install -m 644 host/99-usb-replug.rules /etc/udev/rules.d/
+#   sudo systemctl daemon-reload && sudo udevadm control --reload
+# Logs: journalctl -u media-remount -u zigbee-replug
+
+ACTION=="add", SUBSYSTEM=="block", ENV{ID_FS_UUID}=="2D01288635E2F3E9", TAG+="systemd", ENV{SYSTEMD_WANTS}+="media-remount.service"
+ACTION=="add", SUBSYSTEM=="tty", ENV{ID_SERIAL_SHORT}=="803acc413cf5ef11b3d6a1a29ed47d52", TAG+="systemd", ENV{SYSTEMD_WANTS}+="zigbee-replug.service"

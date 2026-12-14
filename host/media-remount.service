@@ -1,0 +1,9 @@
+[Unit]
+Description=Re-mount the media HDD after a replug and restart the containers that use it
+# Started by 99-usb-replug.rules when the media partition appears (not enabled: no [Install]).
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/media-remount.sh
+TimeoutStartSec=10min

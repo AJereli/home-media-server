@@ -1,0 +1,10 @@
+[Unit]
+Description=Start Zigbee2MQTT again after the Zigbee dongle was replugged
+# Started by 99-usb-replug.rules when the dongle appears (not enabled: no [Install]).
+# Zigbee2MQTT exits when the adapter disappears, and Docker gives up restarting it while the device
+# is missing, so it stays down after the dongle comes back. Starting a running container is a no-op.
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/docker start zigbee2mqtt
