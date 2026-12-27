@@ -18,6 +18,8 @@ services:
         bind:
           create_host_path: false
       - /etc/localtime:/etc/localtime:ro
+      # The host's BlueZ over D-Bus: HA's Bluetooth integration (the PetKit water fountain is BLE-only).
+      - /run/dbus:/run/dbus:ro
     # Enforced once the kernel has the memory cgroup (cgroup_enable=memory in cmdline.txt).
     mem_limit: 768m
     cpus: 1.5
